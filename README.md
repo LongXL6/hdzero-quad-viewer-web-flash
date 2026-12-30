@@ -4,6 +4,13 @@
 
 所有图片处理、固件识别、备份校验和 CH341A SPI 通信都在本机浏览器内完成，**不上传任何图片、固件或备份**。本仓库不包含任何官方或第三方固件二进制文件（`.bin`）。
 
+> [!CAUTION]
+> **严正声明 / 免责声明（使用前必读）**
+>
+> 尽管本工具内置双读一致校验、强制本机备份落盘、芯片写保护检测与写后全量回读（在正常供电与连线条件下极难导致设备变砖），但刷写硬件 Flash 本身存在固有风险。
+>
+> **任何因本程序问题、操作中断、供电不稳、驱动或数据线异常、硬件批次差异等原因导致的设备无法启动（变砖）、硬件损坏或数据丢失，均由使用者自行承担全部风险，项目作者及贡献者不承担任何直接、间接或连带责任。** 继续下载、编译或使用本工具即视为您理解并同意本声明及 [AGPL-3.0](./LICENSE) 免责条款。
+
 > **English summary below** — jump to [Quick Start (English)](#quick-start-english).
 
 ---
@@ -156,6 +163,10 @@ npm test
 npm run typecheck
 npm run build
 ```
+
+### Disclaimer (Please Read Carefully)
+> [!CAUTION]
+> Although this tool enforces double-read verification, mandatory local backup verification, write-protection checks, and full readback verification (making bricking very unlikely under stable power and USB connection), flashing hardware flash memory always carries inherent risk. **Any device bricking, malfunction, hardware damage, or data loss caused by bugs in this software, power/USB interruption, driver/cable issues, or hardware differences is solely at your own risk; the authors and contributors assume no liability whatsoever**, in accordance with the [AGPL-3.0](./LICENSE) warranty disclaimer.
 
 ### Verification & Safety Notes
 - **LongXL V10 (27 blocks, green palette)**: verified end-to-end on real hardware via Edge WebUSB (double read, verified disk backup, single-block `0x140000` flash, full 27-block readback, and on-screen confirmation).
