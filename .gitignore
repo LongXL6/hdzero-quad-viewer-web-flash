@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.*
+
+# Never commit device firmware dumps, backups, or verification records
+*.bin
+backups/
+QuadViewer-*.json
