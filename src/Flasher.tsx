@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, CircleAlert, Usb } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, CircleHelp, Usb } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -13,6 +13,7 @@ import {
   Connect,
   Details,
   FileButton,
+  GuideModal,
   SaveRecord,
   Steps,
   ViewerInfo,
@@ -71,6 +72,7 @@ export default function Flasher() {
   const [whiteDemo, setWhiteDemo] = useState(false);
   const [edited, setEdited] = useState(false);
   const [compare, setCompare] = useState<"target" | "source">("target");
+  const [showGuide, setShowGuide] = useState(false);
   const running = useRef(false);
   const writing = useRef(false);
   const connection = useRef<AbortController | null>(null);
@@ -494,14 +496,25 @@ export default function Flasher() {
         </div>
       ) : null}
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <header className="mb-6">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-3xl font-bold leading-none tracking-[0.01em] sm:text-4xl">
             HDZero Quad Viewer
             <span className="ml-3 font-sans text-lg font-semibold text-muted sm:text-xl">
               开机图
             </span>
           </h1>
+          {!busy && !halted && (
+            <button
+              type="button"
+              onClick={() => setShowGuide(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted transition-colors duration-150 hover:text-ink"
+            >
+              <CircleHelp size={17} />
+              使用说明
+            </button>
+          )}
         </header>
+        {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
         <div className="grid items-start gap-8 lg:grid-cols-[1.8fr_1fr]">
           <div
             className={

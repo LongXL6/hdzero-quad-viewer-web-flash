@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   ArrowRight,
   Cable,
@@ -7,6 +7,7 @@ import {
   FileUp,
   Power,
   Usb,
+  X,
 } from "lucide-react";
 import { Screen } from "./LogoEditor";
 import { saveBackup, verifyBackup } from "./_lib/backup";
@@ -20,6 +21,119 @@ export const note = "text-sm leading-6 text-muted";
 export const label = (v: Model) => (v === "stock" ? "原厂" : v);
 export const unit = (v: Model) => (v === "106D" ? "扇区" : "块");
 export const size = (v: Model) => (v === "106D" ? 4 : 64);
+
+export function GuideModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-bg/85 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="guide-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto border-t-4 border-live bg-panel p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-4 border-b border-hair pb-3">
+          <h2 id="guide-title" className="text-xl font-bold">
+            使用说明
+          </h2>
+          <button
+            type="button"
+            aria-label="关闭使用说明"
+            onClick={onClose}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-ink"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-6 text-sm leading-6">
+          <section className="grid gap-2">
+            <h3 className="font-bold text-ink">1. 连线准备</h3>
+            <p className={note}>
+              给大飞手<strong className="text-ink">独立供电</strong>
+              ，再用可传数据的 USB-C 线直连电脑，使用桌面版 Chrome 或 Edge。弹窗中选中{" "}
+              <span className="font-mono text-ink">USB UART-LPT</span>{" "}
+              即可只读识别设备版本（V10 绿款或 106D 白款）。
+            </p>
+            <p className="text-xs text-muted">
+              Windows 若提示无法访问设备，先关闭占用 CH341 的其他软件；必要时使用
+              Zadig 将设备切换为 WinUSB 驱动。
+            </p>
+          </section>
+
+          <section className="grid gap-3">
+            <h3 className="font-bold text-ink">
+              2. 为什么只有中间一条能放图？（有效显示区）
+            </h3>
+            <div className="relative aspect-video w-full border border-hair bg-black">
+              <div
+                className="absolute flex items-center justify-center border border-dashed border-live-ink bg-zone/50"
+                style={{
+                  left: "5.625%",
+                  top: "38.89%",
+                  width: "88.75%",
+                  height: "22.22%",
+                }}
+              >
+                <span className="font-mono text-xs font-semibold text-ink">
+                  有效显示区 · 1136 × 160
+                </span>
+              </div>
+              <span className="absolute inset-x-0 top-3 text-center text-xs text-muted">
+                上下区域为硬件固定黑底，不显示图片
+              </span>
+              <span className="absolute inset-x-0 bottom-3 text-center text-xs text-muted">
+                虚线框外超出部分开机不会显示
+              </span>
+            </div>
+            <p className={note}>
+              Quad Viewer 开机是 16:9 黑屏，FPGA 芯片在正中间预留了{" "}
+              <span className="font-mono text-ink">1136 × 160</span>{" "}
+              的横幅显示区。开源版支持 V10 绿色调色板（多阶绿 / 纯色绿）与 106D
+              白色前景；若提示细节太密会丢笔画，稍微拉小尺寸或切换纯色即可。
+            </p>
+          </section>
+
+          <section className="grid gap-2">
+            <h3 className="font-bold text-ink">3. 刷写与还原</h3>
+            <p className={note}>
+              连接并双读识别 → 保存并核对原始备份 → 拖图调位置并整屏对比新旧画面 →
+              确认刷写并等待全量回读校验通过。拔线断电重新上电即可看到新开机图，还原时用「从备份恢复」选回原始{" "}
+              <span className="font-mono text-ink">.bin</span> 备份即可。
+            </p>
+          </section>
+
+          <section className="border-l-2 border-ink pl-3 text-xs leading-5 text-muted">
+            <p className="font-bold text-ink">安全与免责提示</p>
+            <p className="mt-1">
+              刷写过程中切勿断电、拔线或关闭页面。尽管内置双读一致、备份核对与全量回读校验，但任何因程序问题、供电/线材中断或硬件差异导致的设备异常或变砖，均由使用者自行承担风险。
+            </p>
+          </section>
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 border border-muted px-5 text-sm font-bold text-ink hover:border-ink"
+          >
+            知道了
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function SaveRecord({
   viewer,

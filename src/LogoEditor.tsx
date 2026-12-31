@@ -290,6 +290,7 @@ export default function LogoEditor({
   const dragRef = useRef<DragState | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const workerBusyRef = useRef(false);
+  const fallbackRef = useRef<{ id: number; run: () => void } | null>(null);
   const reqIdRef = useRef(0);
   const encodedForIdRef = useRef<number>(0);
 
@@ -422,9 +423,10 @@ export default function LogoEditor({
 
       const fallbackMainThread = () => {
         try {
+          const freshPixels = rasterize(liveSource, liveMetrics, livePlacement);
           const encoded = monochrome
-            ? encode106d(pixels)
-            : encodeLogo(pixels, solid);
+            ? encode106d(freshPixels)
+            : encodeLogo(freshPixels, solid);
           if (reqIdRef.current !== id) return;
           encodedForIdRef.current = id;
           setEncoding(false);
@@ -442,6 +444,8 @@ export default function LogoEditor({
         fallbackMainThread();
         return;
       }
+
+      fallbackRef.current = { id, run: fallbackMainThread };
 
       try {
         // Terminate any slow in-flight DP job so the newest position never queues behind stale work.
@@ -473,7 +477,8 @@ export default function LogoEditor({
             workerBusyRef.current = false;
             worker.terminate();
             if (workerRef.current === worker) workerRef.current = null;
-            if (reqIdRef.current === id) fallbackMainThread();
+            const latest = fallbackRef.current;
+            if (latest && latest.id === reqIdRef.current) latest.run();
           };
           workerRef.current = worker;
         }
@@ -667,6 +672,12 @@ export default function LogoEditor({
 
   const offCenter =
     Math.abs(placement.cx) > 0.5 || Math.abs(placement.cy) > 0.5;
+  const outOfBounds =
+    !!currentRect &&
+    (currentRect.x < -0.5 ||
+      currentRect.y < -0.5 ||
+      currentRect.x + currentRect.w > W + 0.5 ||
+      currentRect.y + currentRect.h > H + 0.5);
   const tight = !!logo && logo.records > 3800;
 
   // Layer box percentages in 1280x720 stage for interactive handles overlay.
@@ -824,9 +835,11 @@ export default function LogoEditor({
               aria-hidden
               className={
                 "pointer-events-none absolute border border-dashed transition-colors duration-150 " +
-                (dragging
-                  ? "border-live-ink/60"
-                  : "border-hair/70 group-hover/stage:border-muted/50")
+                (outOfBounds
+                  ? "border-live-ink/80"
+                  : dragging
+                    ? "border-live-ink/60"
+                    : "border-hair/80 group-hover/stage:border-muted/50")
               }
               style={{
                 left: `${(SAFE_X / STAGE_W) * 100}%`,
@@ -834,7 +847,18 @@ export default function LogoEditor({
                 width: `${(W / STAGE_W) * 100}%`,
                 height: `${(H / STAGE_H) * 100}%`,
               }}
-            />
+            >
+              <span
+                className={
+                  "absolute -top-6 left-0 whitespace-nowrap text-xs transition-colors duration-150 " +
+                  (outOfBounds ? "font-semibold text-live-ink" : "text-muted/80")
+                }
+              >
+                {outOfBounds
+                  ? "虚线框外开机不会显示"
+                  : "有效显示区 · 1136 × 160（仅框内显示）"}
+              </span>
+            </div>
             {/* Center snap guides shown only while snapped during drag */}
             {dragging && snapped.x && (
               <div
@@ -932,6 +956,12 @@ export default function LogoEditor({
           </span>
         )}
       </div>
+
+      {full && !locked && (
+        <p className="mt-2 text-xs text-muted">
+          拖入图片 · 按住移动 · 拉角点缩放 · 双击居中
+        </p>
+      )}
 
       {error && (
         <p

@@ -28,6 +28,20 @@
 - **16:9（1280 × 720）整屏实时画布**：标出 `1136 × 160` 硬件有效区，支持按住图层直接拖动、居中吸附辅助线、四角手柄拖拽缩放、一键 `铺满有效区` / `居中` 及 `1:1` 像素查看。
 - **两层渲染 + Web Worker 后台编码**：拖动和缩放 60fps 实时刷新不闪黑，真实硬件 RLE/帧编码在后台线程执行，不卡主界面。
 - V10 支持 `多阶绿`（61 色调色板动态规划拟合）与 `纯色绿` 两种模式；106D 自动切换为白色前景模式。
+- 内置「使用说明」与 `1136 × 160` 有效显示区超界提醒，帮助新手避开截断与连线问题。
+
+### 开源社区版 vs FPV Super App 正式在线版
+
+本仓库面向熟悉 Git / Node.js 的技术玩家，提供基于传统 V10 绿色与 106D 白色开机图的开源本地刷写基础版。
+
+如果你不想折腾本地环境，或者希望直接刷入**彩色队标/品牌 Logo**，后续可直接关注 **FPV Super App 官方在线版**（按次小额付费，开箱即用）：
+
+| 对比项 | 本开源仓库（AGPL-3.0） | FPV Super App 在线版（商业托管） |
+| --- | --- | --- |
+| 运行方式 | 需本机克隆代码并 `npm run dev` 启动 | 浏览器打开即用，免安装配置 |
+| 色彩支持 | V10 传统绿色（多阶绿 / 纯色绿）、106D 白色 | **真 60 色原图全彩自适应调色板**（原图什么颜色出什么颜色） |
+| 队标图片处理 | 需自行处理白底与透明镂空 | 自动识别白底、深色镂空徽章补内白、铺白底与反色 |
+| 读取与刷写体验 | 标准保守 `256 B` SPI 读写 | 持续更新最新提速读取、区块可视化进度与新手引导 |
 
 ---
 
@@ -167,6 +181,9 @@ npm run build
 ### Disclaimer (Please Read Carefully)
 > [!CAUTION]
 > Although this tool enforces double-read verification, mandatory local backup verification, write-protection checks, and full readback verification (making bricking very unlikely under stable power and USB connection), flashing hardware flash memory always carries inherent risk. **Any device bricking, malfunction, hardware damage, or data loss caused by bugs in this software, power/USB interruption, driver/cable issues, or hardware differences is solely at your own risk; the authors and contributors assume no liability whatsoever**, in accordance with the [AGPL-3.0](./LICENSE) warranty disclaimer.
+
+### Open-Source vs Hosted Version
+This AGPL-3.0 repository provides the community self-hosted foundation for traditional V10 green and 106D white boot logos. For non-technical pilots who want zero local setup, **true 60-color full-color adaptive palettes**, automatic logo cutout/background cleanup, and the latest flashing speedups, see the hosted **FPV Super App** web flasher (paid per flash).
 
 ### Verification & Safety Notes
 - **LongXL V10 (27 blocks, green palette)**: verified end-to-end on real hardware via Edge WebUSB (double read, verified disk backup, single-block `0x140000` flash, full 27-block readback, and on-screen confirmation).
